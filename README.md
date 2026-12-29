@@ -22,7 +22,6 @@ That third option illustrates a risk. A sentence can sound convincing while desc
 
 ![Logical architecture showing iOS sign-in through Cognito and a request through API Gateway and Lambda to Bedrock, with DynamoDB for application state](assets/architecture.png)
 
-*Logical view of comment generation. Arrows show service interactions. Billing, administration and account deletion are outside this view.* [Diagram source](assets/architecture.dot)
 
 1. **Capture context.** The user supplies a post directly or through the iOS share extension. A parent comment changes who the reply addresses. The user's tone helps shape how it reads.
 2. **Handle identity and requests.** Amazon Cognito handles sign-in. The app calls a REST API exposed through Amazon API Gateway. Lambda handles the application logic, keeping the model integration on the server.
