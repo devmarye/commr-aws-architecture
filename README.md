@@ -1,106 +1,76 @@
-# Commr — AI-Powered Mobile Application on AWS
+# Commr | Building an AI writing assistant on AWS
 
-A technical case study of building a cloud-native, AI-powered
-mobile application using AWS serverless technologies.
+**Mary Eleke** · AWS development and solution architecture · [Commr](https://getcommr.com) · [GitHub](https://github.com/devmarye)
 
-**Developer:** Mary Eleke  
-**Website:** https://getcommr.com  
-**Role:** Software & Cloud Engineer  
-**Project Type:** Independent Commercial Product
+I built Commr for the moment when you've read a post, have something to say, and can't quite find the words. Commr uses the conversation and your writing preferences to suggest three replies. You decide what to edit, copy and publish.
 
-## Overview
+My work covered the iOS experience, the serverless API, integration with Anthropic Claude through Amazon Bedrock, and the infrastructure behind the application. Two questions shaped the design. How could I give users useful choices while keeping them in control? And how would I know whether a sensitive operation like account deletion had actually finished?
 
-Commr is an AI-powered mobile application that helps users
-generate thoughtful, contextually relevant social media
-comments and replies.
+## One post, three ways into the conversation
 
-I independently designed and developed Commr, taking ownership
-of application architecture, backend development, cloud
-infrastructure, AI integration, authentication, testing and
-deployment.
+<table>
+<tr><th>1 · Set a voice</th><th>2 · Review the drafts</th></tr>
+<tr><td align="center"><img src="assets/voice.png" width="285" alt="Your Voice screen with Professional selected and editable personality and background fields"></td><td align="center"><img src="assets/replies.png" width="285" alt="A post about kindness at work with three comment ideas, copy controls and a More Ideas button"></td></tr>
+</table>
 
-## Technology Stack
+In the example above, the author writes about how people remember the way a colleague made them feel. One draft connects consistency to trust. Another asks the author what they remember about a particular person. The third offers a first-person reflection.
 
-| Category | Technology |
-|----------|------------|
-| Compute | AWS Lambda |
-| API Management | Amazon API Gateway |
-| Database | Amazon DynamoDB |
-| Generative AI | Amazon Bedrock |
-| Foundation Model | Anthropic Claude |
-| Authentication | Amazon Cognito |
-| Authorization | AWS IAM |
-| Messaging | Amazon SQS |
-| Infrastructure as Code | AWS SAM, CloudFormation |
-| Monitoring | Amazon CloudWatch |
-| Distributed Tracing | AWS X-Ray |
+That third option illustrates a risk. A sentence can sound convincing while describing an experience the user never had. I kept the post visible beside the drafts and left publication to the user. They can copy a suggestion, change it, ask for more ideas or discard all three.
 
-## System Architecture
+<!-- optional: share-extension -->
+## How a request moves through AWS
 
-Commr uses a serverless architecture designed to support
-variable workloads while minimizing infrastructure management
-overhead.
+![Logical architecture showing iOS sign-in through Cognito and a request through API Gateway and Lambda to Bedrock, with DynamoDB for application state](assets/architecture.png)
 
-The backend exposes REST APIs through Amazon API Gateway,
-with AWS Lambda handling application logic and DynamoDB
-providing persistent data storage.
+*Logical view of comment generation. Arrows show service interactions. Billing, administration and account deletion are outside this view.* [Diagram source](assets/architecture.dot)
 
-Amazon Bedrock provides access to Anthropic Claude for
-contextual response generation.
+1. **Capture context.** The user supplies a post directly or through the iOS share extension. A parent comment changes who the reply addresses. The user's tone helps shape how it reads.
+2. **Handle identity and requests.** Amazon Cognito handles sign-in. The app calls a REST API exposed through Amazon API Gateway. Lambda handles the application logic, keeping the model integration on the server.
+3. **Generate drafts.** The backend sends the relevant context to Claude through Amazon Bedrock. DynamoDB stores application state. The model's job is to propose text.
+4. **Return control.** The app displays the three suggestions. Selecting **More Ideas** initiates another generation. Copying an existing suggestion requires no new model response.
 
-## AI-Powered Response Generation
+<!-- optional: api -->
+## Where the architecture earns its complexity
 
-The application processes:
+| Choice | What it gives Commr | What I have to manage |
+| --- | --- | --- |
+| Lambda behind a REST API | I can change generation logic without shipping a new iOS build. | Installed clients still need a compatible response. |
+| Bedrock in the interactive request | The user sees suggestions in the same screen where they supplied the post. | Model latency contributes directly to the wait. Repeated generations also consume inference capacity. |
+| DynamoDB with secondary indexes | The application can look up records using more than one key pattern. | Each additional index can add storage and write cost. |
+| Manual publishing | The user reviews text in context and controls their social account. | Copying the final reply adds a step. |
 
-- Original social media post content
-- Parent comments, where applicable
-- User-selected communication tone
+## The harder failure case: deleting an account
 
-The AI generates three contextual response suggestions,
-allowing users to review, edit and select their preferred
-response before publishing.
+Suppose the backend removes a user's application records and then loses contact with the identity provider. The next request can't safely infer that deletion finished just because the records are gone. The identity might still exist.
 
-## Engineering Highlights
+I implemented a deletion journal that records progress across steps. The workflow can use that state to identify unfinished work on a retry. It also gives me a way to investigate a request after the mobile session ends.
 
-- Developed serverless REST APIs using Lambda and API Gateway.
-- Integrated Amazon Bedrock and Anthropic Claude.
-- Implemented authentication using Amazon Cognito.
-- Implemented asynchronous processing using SQS and
-  dead-letter queues.
-- Provisioned cloud infrastructure using AWS SAM.
-- Implemented structured logging and distributed tracing
-  using CloudWatch and AWS X-Ray.
-- Developed automated tests for application reliability.
-- Implemented account deletion and data privacy workflows.
+For release verification, I look for three independent signals on a disposable account. The journal must show completion, the Cognito identity must be absent, and the logs must show no unresolved retry. The updated implementation passed local tests. Provider-backed confirmation for that revision was still outstanding at the audit date.
 
-## Engineering Challenge — Reliable Account Deletion
+## Infrastructure and release evidence
 
-Account deletion required coordinating operations across
-multiple AWS services while handling potential partial failures.
+I defined the serverless infrastructure with AWS SAM and CloudFormation. The December 2026 repository audit counted **23 Lambda functions, 22 REST API operations, 7 DynamoDB tables and 6 global secondary indexes**. These counts describe the definitions in source control. They don't establish which revision is currently deployed.
 
-I implemented a deletion workflow with persistent progress
-tracking and retry handling to support recovery from
-incomplete operations.
+<!-- optional: stack -->
+| Verification | December 2026 result |
+| --- | ---: |
+| Backend tests passed | 617 |
+| Mobile tests passed | 180 |
+| **Total tests passed** | **797 across 41 files** |
+| TypeScript projects passing checks | 3 of 3 |
 
-I validated the workflow by confirming successful deletion,
-removal of the Cognito identity and the absence of unresolved
-deletion errors in application logs.
+Deployment records showed successful production AWS deployments and an iOS over-the-air update. The audit did not confirm live deployment parity or App Store availability.
 
-## About the Developer
+<!-- optional: tests -->
+## What I would measure next
 
-**Mary Eleke**
+I would start with the time between tapping **More Ideas** and seeing three usable drafts. I'd compare the median and 95th percentile with the time spent in the model call. If the slowest requests spend most of their time in inference, tuning Lambda memory alone is unlikely to improve the experience. If the gap is mostly outside inference, I'd look at API latency and client rendering first.
 
-AWS Certified Solutions Architect – Associate  
-AWS Certified Developer – Associate
-
-[GitHub](https://github.com/devmarye) |
-[Commr](https://getcommr.com)
+<!-- optional: monitoring -->
+[Engineering notes — API behaviour, failure scenarios and release checks](docs/engineering.md)
 
 ---
 
-## Source Code
+**Mary Eleke** · AWS Certified Developer – Associate · AWS Certified Solutions Architect – Associate
 
-Commr is a proprietary commercial application. This repository
-documents its architecture, engineering decisions and
-implementation practices while keeping the application
-source code private.
+Commr is a commercial application. This case study shares design decisions and verification results while keeping the source code private.

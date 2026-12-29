@@ -1,0 +1,17 @@
+digraph commr {
+graph [bgcolor="#faf9ff", pad=.32, nodesep=.36,ranksep=.52,fontname="DejaVu Sans",fontcolor="#36246f",labelloc=t,label="COMMR    /    COMMENT GENERATION\n ",fontsize=16]
+node [shape=box style="rounded,filled" color="#d6cff6" fillcolor="white" fontname="DejaVu Sans" fontsize=13 margin=".21,.14" fontcolor="#201943"]
+edge [color="#7054ba" fontname="DejaVu Sans" fontsize=11 fontcolor="#473972" arrowsize=.7]
+mobile [label="iOS app\nReview and copy a draft" fillcolor="#5130ad" fontcolor=white]
+auth [label="Amazon Cognito\nUser identity"]
+api [label="API Gateway\nREST interface"]
+fn [label="AWS Lambda\nRequest handling" fillcolor="#e8e1ff"]
+db [label="DynamoDB\nApplication state"]
+ai [label="Amazon Bedrock\nAnthropic Claude"]
+{rank=same mobile auth}
+mobile -> auth [label="  Sign in  "]
+mobile -> api [dir=both label="  Context and tone / three drafts"]
+api -> fn [dir=both label="  Request / response"]
+fn -> db [dir=both label="  Data access"]
+fn -> ai [dir=both label="  Inference"]
+}
