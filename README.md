@@ -29,6 +29,27 @@ That third option illustrates a risk. A sentence can sound convincing while desc
 4. **Return control.** The app displays the three suggestions. Selecting **More Ideas** initiates another generation. Copying an existing suggestion requires no new model response.
 
 <!-- optional: api -->
+
+### REST API Design and Integration
+
+I implemented a REST API using Amazon API Gateway to
+provide a communication layer between the mobile
+application and the serverless backend.
+
+The API supports multiple application features, including
+comment generation, user profiles, credit management,
+notifications and feedback.
+
+The POST /generate-comment endpoint uses a Cognito
+authorizer to validate authenticated requests before
+invoking the backend Lambda function through Lambda
+proxy integration.
+
+![API Gateway Method Execution](assets/api.png)
+
+*Figure 2 — Amazon API Gateway method execution showing
+Cognito authorization and Lambda proxy integration for
+the comment generation endpoint.*
 ## Where the architecture earns its complexity
 
 | Choice | What it gives Commr | What I have to manage |
