@@ -72,6 +72,25 @@ For release verification, I look for three independent signals on a disposable a
 I defined the serverless infrastructure with AWS SAM and CloudFormation. The December 2026 repository audit counted **23 Lambda functions, 22 REST API operations, 7 DynamoDB tables and 6 global secondary indexes**. These counts describe the definitions in source control. They don't establish which revision is currently deployed.
 
 <!-- optional: stack -->
+### Infrastructure as Code
+
+I provisioned and managed Commr's backend infrastructure
+using AWS SAM and AWS CloudFormation, enabling repeatable
+and version-controlled infrastructure deployments.
+
+The backend CloudFormation stack manages 83 resources,
+including Lambda functions, IAM roles, invocation
+permissions, Cognito user pools and DynamoDB tables.
+
+Defining infrastructure as code allowed me to manage
+application dependencies, maintain consistent resource
+configurations and simplify infrastructure updates.
+
+![CloudFormation Resources](assets/stack.png)
+
+*Figure 3 — AWS CloudFormation stack showing a selection
+of provisioned resources and their deployment statuses.*
+
 | Verification | December 2026 result |
 | --- | ---: |
 | Backend tests passed | 617 |
