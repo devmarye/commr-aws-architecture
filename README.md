@@ -101,6 +101,56 @@ of provisioned resources and their deployment statuses.*
 Deployment records showed successful production AWS deployments and an iOS over-the-air update. The audit did not confirm live deployment parity or App Store availability.
 
 <!-- optional: tests -->
+## Testing and Quality Assurance
+
+I implemented automated testing across Commr's backend
+services and mobile application using Vitest.
+
+The test suites validate application behaviour, business
+rules, transaction integrity and failure scenarios.
+
+### Backend Testing
+
+Backend testing includes:
+
+- Credit allocation and consumption
+- Subscription and purchase lifecycle events
+- Refund and reversal handling
+- Duplicate financial transaction prevention
+- Referral reward eligibility
+- Credit migration and ledger consistency
+
+![Backend Test Results](assets/backend-tests.png)
+
+*Figure 5 — Backend automated testing results showing
+617 passing tests across 31 test files.*
+
+### Mobile Application Testing
+
+Mobile testing includes:
+
+- Authentication and application initialization
+- Account deletion workflows
+- Social media content extraction
+- Share extension functionality
+- Subscription purchase handling
+- Referral rewards and user interface behaviour
+
+![Mobile Test Results](assets/mobile-tests.png)
+
+*Figure 6 — Mobile application testing results showing
+180 passing tests across 10 test files.*
+
+### Test Results Summary
+
+| Metric | Backend | Mobile | Total |
+|--------|---------|--------|-------|
+| Test Files | 31 | 10 | 41 |
+| Tests Passed | 617 | 180 | 797 |
+| Failed Tests | 0 | 0 | 0 |
+
+All 797 automated tests passed during the December
+2026 validation run.
 ## What I would measure next
 
 I would start with the time between tapping **More Ideas** and seeing three usable drafts. I'd compare the median and 95th percentile with the time spent in the model call. If the slowest requests spend most of their time in inference, tuning Lambda memory alone is unlikely to improve the experience. If the gap is mostly outside inference, I'd look at API latency and client rendering first.
