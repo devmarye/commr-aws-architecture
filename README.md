@@ -122,7 +122,7 @@ Backend testing includes:
 
 ![Backend Test Results](assets/backend-tests.png)
 
-*Figure 5 — Backend automated testing results showing
+*Figure 4 — Backend automated testing results showing
 617 passing tests across 31 test files.*
 
 ### Mobile Application Testing
@@ -138,7 +138,7 @@ Mobile testing includes:
 
 ![Mobile Test Results](assets/mobile-tests.png)
 
-*Figure 6 — Mobile application testing results showing
+*Figure 5 — Mobile application testing results showing
 180 passing tests across 10 test files.*
 
 ### Test Results Summary
@@ -165,7 +165,7 @@ throttling and concurrency.
 
 ![CloudWatch Metrics](assets/monitoring.png)
 
-*Figure 4 — CloudWatch metrics captured during a
+*Figure 6 — CloudWatch metrics captured during a
 July–August 2026 observation period.*
 
 | Performance Metric | Observed Result |
