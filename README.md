@@ -20,7 +20,7 @@ That third option illustrates a risk. A sentence can sound convincing while desc
 <!-- optional: share-extension -->
 ## How a request moves through AWS
 
-![Logical architecture showing iOS sign-in through Cognito and a request through API Gateway and Lambda to Bedrock, with DynamoDB for application state](assets/architecture.png)
+![Logical architecture showing iOS sign-in through Cognito and a request through API Gateway and Lambda to Bedrock, with DynamoDB for application state](assets/ architecture.png)
 
 
 1. **Capture context.** The user supplies a post directly or through the iOS share extension. A parent comment changes who the reply addresses. The user's tone helps shape how it reads.
