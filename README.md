@@ -106,6 +106,39 @@ Deployment records showed successful production AWS deployments and an iOS over-
 I would start with the time between tapping **More Ideas** and seeing three usable drafts. I'd compare the median and 95th percentile with the time spent in the model call. If the slowest requests spend most of their time in inference, tuning Lambda memory alone is unlikely to improve the experience. If the gap is mostly outside inference, I'd look at API latency and client rendering first.
 
 <!-- optional: monitoring -->
+### Monitoring and Observability
+
+I used Amazon CloudWatch to monitor the execution
+behaviour of the comment generation Lambda function,
+tracking invocation counts, execution duration, errors,
+throttling and concurrency.
+
+![CloudWatch Metrics](assets/monitoring.png)
+
+*Figure 4 — CloudWatch metrics captured during a
+July–August 2026 observation period.*
+
+| Performance Metric | Observed Result |
+|---|---:|
+| Total Invocations | 20 |
+| Average Execution Duration | 4.29 seconds |
+| Minimum Execution Duration | 3.17 seconds |
+| Maximum Execution Duration | 5.44 seconds |
+| Execution Errors | 0 |
+| Throttles | 0 |
+
+These results provided an initial performance baseline
+under low-volume workloads. Further load testing would
+be required to evaluate performance under sustained
+concurrent traffic.
+
+#### Performance Optimization Opportunities
+
+- Measure Amazon Bedrock inference latency independently.
+- Evaluate Lambda memory configurations against execution costs.
+- Monitor p95 and p99 execution durations.
+- Implement CloudWatch alarms for abnormal error rates
+  and execution duration.
 [Engineering notes — API behaviour, failure scenarios and release checks](docs/engineering.md)
 
 ---
